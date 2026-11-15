@@ -70,8 +70,13 @@ pub const GROWTH_WRITE_GAP_MS: u64 = 1200;
 /// 单请求超时（毫秒）。上报/领取都是小请求，20 秒与计费域同口径。
 const REQUEST_TIMEOUT_MS: u64 = 20_000;
 
-/// 事件上报客户端 UA（桌面指纹通道，参考项目实测值）。
-pub const DESKTOP_UA: &str = "WorkBuddy/5.5.6 WorkBuddy/5.5.6 CLI/2.137.1";
+/// 事件上报客户端 UA（桌面指纹通道）。
+///
+/// 与 `EDITION_CN` 的 chat_ua 同形：`5.11.3 / 2.176.0`（2026-11-16 下载
+/// 官方安装包解 `cli/package.json` 实测）。原值 `5.5.6 / 2.137.1` 是参考
+/// 项目沉淀、随仓库初创沿用至今 —— 比对话链路晚报 5 个小版本，同一账号
+/// 两条链路版本对不上本身就是一处指纹异常。
+pub const DESKTOP_UA: &str = "WorkBuddy/5.11.3 WorkBuddy/5.11.3 CLI/2.176.0";
 /// 常规 growth 请求的 CLI UA（参考项目 `task_common.CLIENT_UA` 的对等值）。
 pub const CLI_UA: &str = "CLI/2.63.2 CodeBuddy/2.63.2";
 /// web 域浏览器 UA（Library_read 与 web claim 用）。

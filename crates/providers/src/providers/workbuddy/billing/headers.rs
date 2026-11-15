@@ -23,6 +23,12 @@ pub(crate) fn build_headers(session: &Value, extra: &[(String, String)]) -> Vec<
 ///
 /// 本插件目前没有调用方（活动 / 成长任务在 `growth` 里另有一套），但它是
 /// 「按账号版本区分身份」这条口径的唯一定义 —— 保留给成长任务的将来接入。
+///
+/// `X-IDE-Name` / `X-Product` 与对话链路同口径（`WorkBuddy` / `SaaS`）：
+/// 两版官方客户端的头构造器都写死这两个值（`X-IDE-Type/Name: WorkBuddy`、
+/// `X-Product: deploymentType || 'SaaS'`，2026-11-16 读国内 5.8.2 与国际
+/// 5.8.4 两份 app.asar 确认），国际版的 `product_name`（WorkBuddy AI）只用于
+/// 展示与目录，不上身份头。
 #[allow(dead_code)]
 pub(super) fn whitelist_headers(session: &Value) -> Vec<(String, String)> {
     let edition = session.get("edition").and_then(Value::as_str);
@@ -30,8 +36,8 @@ pub(super) fn whitelist_headers(session: &Value) -> Vec<(String, String)> {
     vec![
         ("User-Agent".to_string(), user_agent_for_edition(edition)),
         ("X-IDE-Type".to_string(), info.ua_platform.to_string()),
-        ("X-IDE-Name".to_string(), info.product_name.to_string()),
+        ("X-IDE-Name".to_string(), info.ua_platform.to_string()),
         ("X-IDE-Version".to_string(), info.client_version.to_string()),
-        ("X-Product".to_string(), info.product_name.to_string()),
+        ("X-Product".to_string(), "SaaS".to_string()),
     ]
 }

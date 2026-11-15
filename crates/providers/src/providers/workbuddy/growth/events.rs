@@ -55,11 +55,16 @@ fn desktop_fingerprint(account: &GrowthAccount) -> Value {
         "timezone": "Asia/Shanghai", "reportDelay": 2000,
         "userId": account.uid,
         "username": account.nick, "userNickname": account.nick,
-        "product": "SaaS", "releaseDate": 1789036585355i64,
+        // 版本字段必须与本链路的 UA（`DESKTOP_UA`）同源：同一账号在对话
+        // 链路报 5.11.3、在上报链路报 5.5.6 会自相矛盾。releaseDate 取
+        // 5.11.3 的更新源时间戳（2026-11-12 17:15 UTC）；`commit` 是 5.5.6
+        // 代的构建 sha —— 安装包名末段 `ecace0f7` 看着像 5.11.3 的短 sha，
+        // 但这个字段是 40 位全量值，凑不出来，暂留参考值。
+        "product": "SaaS", "releaseDate": 1794530134000i64,
         "commit": "5f9692923c93033111c51ad7b003eb80204a9b75",
-        "ideName": "WorkBuddy", "ideType": "WorkBuddy", "ideVersion": "5.5.6",
+        "ideName": "WorkBuddy", "ideType": "WorkBuddy", "ideVersion": "5.11.3",
         "machineId": account.derive_id("machine"), "sessionId": account.derive_id("session"),
-        "extName": "workbuddy-desktop", "extVersion": "5.5.6",
+        "extName": "workbuddy-desktop", "extVersion": "5.11.3",
         "os": "win32", "arch": "x64", "osVersion": "10.0.26220",
         "cpuCores": 20, "memorySize": 24,
         "timestamp": now, "presentAt": now,

@@ -67,7 +67,14 @@ pub const DOMAINS_IOA: &[&str] = &[
 ];
 
 /// 桌面端版本（X-IDE-Version / User-Agent 用）
-pub const WORKBUDDY_CLIENT_VERSION: &str = "5.9.3";
+///
+/// 2026-11-16 实测更新源当前构建 `5.11.3.43806934`（2026-11-12 发布，
+/// `copilot.tencent.com` 与 `www.workbuddy.cn` 同值，传 `version=5.11.3`
+/// 返回空 = 已是最新），并已下载该安装包解出内置 CLI = `2.176.0`
+/// （`resources/app.asar.unpacked/cli/package.json`，包名 `@genie/agent-cli`；
+/// 安装包 `ProductVersion=5.11.3 / ProductName=WorkBuddy`）—— app / CLI
+/// 两段成对取自同一构建，可以对外声称。
+pub const WORKBUDDY_CLIENT_VERSION: &str = "5.11.3";
 /// 产品名
 // Node 版 workbuddy-endpoints.mjs 同名导出 WORKBUDDY_PRODUCT 的对等物，保留标注
 #[allow(dead_code)]
@@ -76,7 +83,10 @@ pub const WORKBUDDY_PRODUCT: &str = "WorkBuddy";
 ///
 /// 服务端按该段识别桌面 CLI 通道：缺失时 `/v3/config` 只下发旧版兼容模型清单
 /// （37 个，无 v4.1/5.3/hy4/modelPromotions），带上才下发完整清单（51 个）。
-pub const WORKBUDDY_CLI_VERSION: &str = "2.165.0";
+///
+/// 取值随 app 版本**成对**更换（2026-11-16 解包官方安装包实测：
+/// 5.11.3 → 2.176.0、5.9.4 → 2.165.0），不要单独改其中一段。
+pub const WORKBUDDY_CLI_VERSION: &str = "2.176.0";
 /// 鉴权 platform 参数（auth/state?platform=…）
 pub const WORKBUDDY_PLATFORM: &str = "workbuddy";
 /// 鉴权路径前缀（国内版 /plugin）
@@ -129,15 +139,17 @@ pub struct EditionInfo {
     /// 与 `client_version` 分开的原因：2026-10-16 对国际版客户端 5.8.4 抓包后
     /// （参考实现 workbuddy2api-hub #381），上游渠道校验按对话请求的身份头
     /// 识别客户端，过旧的版本号本身是一处网关特征；而计费 / 登录 / 目录链路
-    /// 没有对应抓包、也不吃这套身份，`client_version` 维持原值不动 ——
-    /// 两套取值不能共用一个字段。
+    /// 没有对应抓包、也不吃这套身份 —— 两套取值不能共用一个字段。
+    /// （2026-11-16 起两版各自对齐更新源的当前构建 —— 国内 5.11.3、国际
+    /// 5.9.4，取值不再相同；字段仍分开，哪条链路单独换代时不用再拆。）
     pub chat_ide_version: &'static str,
     /// 对话链路的完整 UA（含 CLI 扩展段）。
     ///
-    /// 国际版取 5.8.4 实测值：`WorkBuddy/5.8.4 workbuddy-ai/5.8.4 CLI/2.161.0`
-    /// —— 产品段是**小写** `workbuddy-ai`，末段 `CLI/2.161.0` 是客户端内置
-    /// CLI 的版本。国内版无对应抓包，维持与 `user_agent_for_edition` 同形的
-    /// 既有取值。
+    /// 形态取 2026-10-16 对国际版 5.8.4 的抓包值：`WorkBuddy/<app>
+    /// workbuddy-ai/<app> CLI/<cli>` —— 首段固定 `WorkBuddy`，产品段是**小写**
+    /// `workbuddy-ai`，末段是客户端内置 CLI 的版本。版本号已随更新源推进到
+    /// 5.9.4（见 `EDITION_INTL` 上方注释），形态不变。国内版无对应抓包，
+    /// 维持与 `user_agent_for_edition` 同形的既有取值。
     pub chat_ua: &'static str,
     /// 客户端数据目录名（本进程不使用，仅 /api/endpoints 展示与排查）
     pub data_folder_name: &'static str,
@@ -156,7 +168,7 @@ const EDITION_CN: EditionInfo = EditionInfo {
     client_version: WORKBUDDY_CLIENT_VERSION,
     cli_version: WORKBUDDY_CLI_VERSION,
     chat_ide_version: WORKBUDDY_CLIENT_VERSION,
-    chat_ua: "WorkBuddy/5.9.3 WorkBuddy/5.9.3 CLI/2.165.0",
+    chat_ua: "WorkBuddy/5.11.3 WorkBuddy/5.11.3 CLI/2.176.0",
     data_folder_name: ".workbuddy",
 };
 
@@ -170,10 +182,16 @@ const EDITION_INTL: EditionInfo = EditionInfo {
     platform: "workbuddy-ai",
     ua_platform: "WorkBuddy",
     product_name: "WorkBuddy AI",
-    client_version: "5.8.4",
-    cli_version: "2.161.0",
-    chat_ide_version: "5.8.4",
-    chat_ua: "WorkBuddy/5.8.4 workbuddy-ai/5.8.4 CLI/2.161.0",
+    // 2026-11-16 实测 + 解包验证：国际版更新源当前构建 `5.9.4.42593613`
+    // （`www.workbuddy.ai`，传 `version=5.9.4` 返回空 = 已是最新），安装包
+    // `ProductVersion=5.9.4 / ProductName=WorkBuddy AI`，内置 CLI =
+    // `2.165.0`（`resources/app.asar.unpacked/cli/package.json`）—— 与国内
+    // 5.9.3 同号。app / CLI 两段成对取自同一构建；CLI 段只影响 `/v3/config`
+    // 的「桌面 CLI 通道」判定，缺了会退回旧版兼容清单，段在即可。
+    client_version: "5.9.4",
+    cli_version: "2.165.0",
+    chat_ide_version: "5.9.4",
+    chat_ua: "WorkBuddy/5.9.4 workbuddy-ai/5.9.4 CLI/2.165.0",
     data_folder_name: ".workbuddy-ai",
 };
 
@@ -208,10 +226,11 @@ pub fn resolve_edition(value: Option<&str>) -> &'static EditionInfo {
     &EDITION_CN
 }
 
-/// 带 CLI 扩展段的完整 UA。
+/// 带 CLI 扩展段的完整 UA（计费 / 登录 / 目录等 daemon 链路用）。
 ///
-/// 产品名/客户端版本按版本区分（国际版 v5.5.2 / WorkBuddy AI），
-/// platform 段两版都用 `WorkBuddy`，末尾固定追加 `CLI/<版本>`。
+/// 两版各自成形：国内版 `{ua}/{v} {product}/{v} CLI/{cli}`；国际版以小写
+/// `workbuddy-ai` 打头（2026-10-16 抓包定的形态，见 `EDITION_INTL` 注释），
+/// 不走下面这段通用拼接。两版末尾都固定追加 `CLI/<版本>`。
 pub fn user_agent_for_edition(edition: Option<&str>) -> String {
     let info = resolve_edition(edition);
     if info.id == "intl" {
@@ -482,7 +501,10 @@ pub fn config_endpoints() -> Value {
         "update": {
             "method": "GET",
             "path": "/v2/update",
-            "query": { "platform": "workbuddy-win32-x64", "version": "<ver>" },
+            // platform 是更新源的**包名**，上游按它查包：取旧值
+            // `workbuddy-win32-x64` 直接 400 `invalid platform`，现行包名是
+            // `workbuddy-win32-x64-user`（2026-11-16 实测，官方站点同值）。
+            "query": { "platform": "workbuddy-win32-x64-user", "version": "<ver>" },
         },
     })
 }

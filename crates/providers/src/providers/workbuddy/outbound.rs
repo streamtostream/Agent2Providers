@@ -102,10 +102,11 @@ pub(crate) fn chat_headers(
         ("X-B3-SpanId".into(), span_id),
         ("X-B3-Sampled".into(), "1".into()),
         ("X-Requested-With".into(), "XMLHttpRequest".into()),
+        // 5.9 起 CLI 每轮对话都声明 agent 运行位置，桌面端固定
+        // `local-agent`（5.8 没有这个头）。两版现都在 5.9 代之后 ——
+        // 国内 5.11.3 / 国际 5.9.4（2026-11-16 更新源实测），两版都发。
+        ("X-Agent-Runtime".into(), "local-agent".into()),
     ];
-    if region == Region::Cn {
-        headers.push(("X-Agent-Runtime".into(), "local-agent".into()));
-    }
     headers.extend(auth::build_auth_headers(session));
     if region == Region::Intl {
         headers.retain(|(name, _)| !name.eq_ignore_ascii_case("X-Domain"));
