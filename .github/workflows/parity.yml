@@ -1,0 +1,54 @@
+name: identity-parity
+
+# WorkBuddy 身份对表：本仓常量 ↔ 官方更新源 ↔ 参考实现（magpie 插件）。
+# 脚本见 `scripts/identity-parity.mjs`，判定口径也写在那个文件头里。
+#
+# ── 为什么主线是定时任务而不是 push/PR ────────────────────────────
+# 身份值跟着官方客户端发版走，而官方发版和本仓的 push 没有因果关系 —— 只挂
+# push/PR 等于「我们不动就永远发现不了落后」（2026-11-16 那次对表就是这么
+# 落后的：国内版差了 5 个小版本）。所以每周跑一次是主信号，push/PR 只是
+# 改到相关文件时提前跑一遍。
+#
+# ── 网络失败不会把 CI 打红 ────────────────────────────────────────
+# 脚本对「源取不到」只 WARN、退出码 0；只有「本仓落后更新源」或「本仓内部
+# 自相矛盾」才退出码 1。所以这里不加 continue-on-error —— 红了就一定是真
+# 漂移，而不是网络抖动。
+#
+# ── 为什么这么轻 ──────────────────────────────────────────────────
+# 一个 checkout + 一个 node 脚本，没有构建、没有矩阵、没有 secrets，跑在
+# 主仓库不构成 Actions 滥用（编译那套已经整体搬去构建仓库了，见 build.yml）。
+
+on:
+  schedule:
+    # 周一 09:00 UTC = 北京时间 17:00。定时工作流只在默认分支上跑。
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'crates/providers/src/workbuddy_shared/endpoints.rs'
+      - 'crates/providers/src/providers/workbuddy/**'
+      - 'scripts/identity-parity.mjs'
+      - '.github/workflows/parity.yml'
+  pull_request:
+    paths:
+      - 'crates/providers/src/workbuddy_shared/endpoints.rs'
+      - 'crates/providers/src/providers/workbuddy/**'
+      - 'scripts/identity-parity.mjs'
+      - '.github/workflows/parity.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 三方对表
+        run: node scripts/identity-parity.mjs
