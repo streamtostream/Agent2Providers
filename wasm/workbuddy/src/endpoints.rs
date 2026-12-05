@@ -1,5 +1,5 @@
 //! 国内当前版本的确切端点。不会把国际域/额度/保活协议通过字符串替换混入。
-//! 来源 workbuddy_shared/endpoints.rs(5.9.3/CLI2.165.0)、growth和contract真实调用。
+//! 来源 workbuddy_shared/endpoints.rs(5.12.3/CLI2.181.0)、growth和contract真实调用。
 use agent2api_wasm_sdk::{Error, Result, Value};
 
 pub const ID: &str = "workbuddy";
@@ -11,8 +11,8 @@ pub const COS: &str = "https://acc-1258344699.cos.accelerate.myqcloud.com";
 pub const STATIC: &str = "https://static.workbuddy.cn";
 pub const HELPER: &str = "desktop.credentials.workbuddy.v1";
 pub const AUTH: &str = "/v2/plugin";
-pub const VERSION: &str = "5.9.3";
-pub const UA: &str = "WorkBuddy/5.9.3 WorkBuddy/5.9.3 CLI/2.165.0";
+pub const VERSION: &str = "5.12.3";
+pub const UA: &str = "WorkBuddy/5.12.3 WorkBuddy/5.12.3 CLI/2.181.0";
 pub const MAX_CREDENTIALS: usize = 256 * 1024;
 
 // 宿主在唯一对话投递前检查固定官方入口；地址候选不改变域名、TLS或原代理出口。
