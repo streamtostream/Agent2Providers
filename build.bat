@@ -1,36 +1,29 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-title agent2api-providers build
+title OpenCode WASM 插件构建
 
 echo ============================================
-echo  构建 agent2api-providers 插件包
+echo  构建 OpenCode Zen / Go WASM 插件包
 echo ============================================
 echo.
 
-rem MSVC 的 link.exe 存在就用默认工具链；否则退回已安装的 GNU 工具链
-where link.exe >nul 2>&1
-if errorlevel 1 goto USE_GNU
+rem Use installed GNU toolchain; MSVC link.exe is missing on this machine.
+set RUSTUP_TOOLCHAIN=1.99.1-x86_64-pc-windows-gnu
 
-echo [1/2] 检测到 MSVC 链接器，使用默认工具链构建...
-cargo build --release
-goto BUILD_DONE
-
-:USE_GNU
-echo [1/2] 未找到 MSVC link.exe，使用 GNU 工具链构建...
-cargo +1.99.1-x86_64-pc-windows-gnu build --release
-
-:BUILD_DONE
+echo [1/2] 构建 OpenCode Zen ...
+node wasm/build.mjs opencode
 if errorlevel 1 goto FAILED
 
 echo.
-echo [2/2] 打包成可安装 zip...
-node scripts/pack.mjs --skip-build
+echo [2/2] 构建 OpenCode Go ...
+node wasm/build.mjs opencode-go
 if errorlevel 1 goto FAILED
 
 echo.
 echo ===== 构建成功 =====
-echo 插件包在 dist\ 目录（可直接在网关界面安装）
+echo 插件包在 wasm\dist\ 目录（未签名开发包，本地自用无需签名）
+echo Install: Agent2API - Plugins - More - Install from file
 pause
 exit /b 0
 
