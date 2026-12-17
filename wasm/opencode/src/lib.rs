@@ -21,7 +21,7 @@ fn metadata() -> Value {
             "chat": true, "stateful": false, "refresh": false, "model_refresh": true,
             "usage": false, "checkin": false, "claims": false, "web_login": false,
             "sse_model_rewrite": false, "sse_strip_newline_chunks": false,
-            "anonymous_default_session": true, "system_proxy_when_unset": false,
+            "anonymous_default_session": false, "system_proxy_when_unset": false,
             "refresh_uses_account": false, "supports_default_model": false,
             "env_credentials": false
         },
