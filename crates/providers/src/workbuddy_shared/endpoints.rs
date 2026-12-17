@@ -68,14 +68,14 @@ pub const DOMAINS_IOA: &[&str] = &[
 
 /// 桌面端版本（X-IDE-Version / User-Agent 用）
 ///
-/// 2026-12-06 实测更新源当前构建 `5.12.3.45538627`（2026-12-03 发布，
-/// `copilot.tencent.com` 与 `www.workbuddy.cn` 同值，传 `version=5.12.3`
-/// 返回 204 空 = 已是最新），已下载该安装包（469313176 字节，sha256 与
-/// 更新源一致）解出内置 CLI = `2.181.0`
+/// 2026-12-17 实测更新源当前构建 `5.13.1.46203104`（2026-12-10 发布，
+/// `copilot.tencent.com` 与 `www.workbuddy.cn` 同值，传 `version=5.13.1`
+/// 返回 204 空 = 已是最新），已下载该安装包（469805736 字节，sha256 与
+/// 更新源一致）解出内置 CLI = `2.185.0`
 /// （`resources/app.asar.unpacked/cli/package.json`，包名 `@genie/agent-cli`；
-/// 安装包 `ProductVersion=5.12.3 / ProductName=WorkBuddy`）—— app / CLI
+/// 安装包 `ProductVersion=5.13.1 / ProductName=WorkBuddy`）—— app / CLI
 /// 两段成对取自同一构建，可以对外声称。
-pub const WORKBUDDY_CLIENT_VERSION: &str = "5.12.3";
+pub const WORKBUDDY_CLIENT_VERSION: &str = "5.13.1";
 /// 产品名
 // Node 版 workbuddy-endpoints.mjs 同名导出 WORKBUDDY_PRODUCT 的对等物，保留标注
 #[allow(dead_code)]
@@ -85,10 +85,11 @@ pub const WORKBUDDY_PRODUCT: &str = "WorkBuddy";
 /// 服务端按该段识别桌面 CLI 通道：缺失时 `/v3/config` 只下发旧版兼容模型清单
 /// （37 个，无 v4.1/5.3/hy4/modelPromotions），带上才下发完整清单（51 个）。
 ///
-/// 取值随 app 版本**成对**更换（2026-12-06 解包两区官方安装包实测：
-/// 5.12.3 → 2.181.0，国内 / 国际同号且 `cli/package.json` 同哈希），
+/// 取值随 app 版本**成对**更换（2026-12-17 解包两区官方安装包实测：
+/// 国内 5.13.1 → 2.185.0、国际 5.12.5 → 2.181.0（与上一版同号、
+/// `cli/package.json` 哈希未变）—— 两版 CLI 分段取自各自构建，
 /// 不要单独改其中一段。
-pub const WORKBUDDY_CLI_VERSION: &str = "2.181.0";
+pub const WORKBUDDY_CLI_VERSION: &str = "2.185.0";
 /// 鉴权 platform 参数（auth/state?platform=…）
 pub const WORKBUDDY_PLATFORM: &str = "workbuddy";
 /// 鉴权路径前缀（国内版 /plugin）
@@ -142,15 +143,16 @@ pub struct EditionInfo {
     /// （参考实现 workbuddy2api-hub #381），上游渠道校验按对话请求的身份头
     /// 识别客户端，过旧的版本号本身是一处网关特征；而计费 / 登录 / 目录链路
     /// 没有对应抓包、也不吃这套身份 —— 两套取值不能共用一个字段。
-    /// （2026-11-16 起两版各自对齐更新源的当前构建 —— 2026-12-06 实测两版
-    /// 恰好同为 5.12.3；字段仍分开，哪条链路单独换代时不用再拆。）
+    /// （2026-11-16 起两版各自对齐更新源的当前构建 —— 2026-12-17 实测
+    /// 国内 5.13.1 / 国际 5.12.5，不再同号；字段仍分开，哪条链路单独
+    /// 换代时不用再拆。）
     pub chat_ide_version: &'static str,
     /// 对话链路的完整 UA（含 CLI 扩展段）。
     ///
     /// 形态取 2026-10-16 对国际版 5.8.4 的抓包值：`WorkBuddy/<app>
     /// workbuddy-ai/<app> CLI/<cli>` —— 首段固定 `WorkBuddy`，产品段是**小写**
     /// `workbuddy-ai`，末段是客户端内置 CLI 的版本。版本号已随更新源推进到
-    /// 5.12.3（见 `EDITION_INTL` 上方注释），形态不变。国内版无对应抓包，
+    /// 5.12.5（见 `EDITION_INTL` 上方注释），形态不变。国内版无对应抓包，
     /// 维持与 `user_agent_for_edition` 同形的既有取值。
     pub chat_ua: &'static str,
     /// 客户端数据目录名（本进程不使用，仅 /api/endpoints 展示与排查）
@@ -170,7 +172,7 @@ const EDITION_CN: EditionInfo = EditionInfo {
     client_version: WORKBUDDY_CLIENT_VERSION,
     cli_version: WORKBUDDY_CLI_VERSION,
     chat_ide_version: WORKBUDDY_CLIENT_VERSION,
-    chat_ua: "WorkBuddy/5.12.3 WorkBuddy/5.12.3 CLI/2.181.0",
+    chat_ua: "WorkBuddy/5.13.1 WorkBuddy/5.13.1 CLI/2.185.0",
     data_folder_name: ".workbuddy",
 };
 
@@ -184,17 +186,18 @@ const EDITION_INTL: EditionInfo = EditionInfo {
     platform: "workbuddy-ai",
     ua_platform: "WorkBuddy",
     product_name: "WorkBuddy AI",
-    // 2026-12-06 实测 + 解包验证：国际版更新源当前构建 `5.12.3.45607466`
-    // （`www.workbuddy.ai`，传 `version=5.12.3` 返回 204 空 = 已是最新），
-    // 完整包（512522800 字节）sha256 与更新源一致，`ProductVersion=5.12.3 /
+    // 2026-12-17 实测 + 解包验证：国际版更新源当前构建 `5.12.5.46571376`
+    // （`www.workbuddy.ai`，传 `version=5.12.5` 返回 204 空 = 已是最新），
+    // 完整包（513787000 字节）sha256 与更新源一致，`ProductVersion=5.12.5 /
     // ProductName=WorkBuddy AI`，内置 CLI = `2.181.0`
-    // （`resources/app.asar.unpacked/cli/package.json`）—— 与国内 5.12.3
-    // 同号、两区该文件同哈希。app / CLI 两段成对取自同一构建；CLI 段只影响
-    // `/v3/config` 的「桌面 CLI 通道」判定，缺了会退回旧版兼容清单，段在即可。
-    client_version: "5.12.3",
+    // （`resources/app.asar.unpacked/cli/package.json`）—— 与上一版 5.12.3
+    // 同号（该文件 SHA256 未变），但国内 5.13.1 已换到 2.185.0，两版 CLI
+    // 分段取自各自构建；CLI 段只影响 `/v3/config` 的「桌面 CLI 通道」
+    // 判定，缺了会退回旧版兼容清单，段在即可。
+    client_version: "5.12.5",
     cli_version: "2.181.0",
-    chat_ide_version: "5.12.3",
-    chat_ua: "WorkBuddy/5.12.3 workbuddy-ai/5.12.3 CLI/2.181.0",
+    chat_ide_version: "5.12.5",
+    chat_ua: "WorkBuddy/5.12.5 workbuddy-ai/5.12.5 CLI/2.181.0",
     data_folder_name: ".workbuddy-ai",
 };
 

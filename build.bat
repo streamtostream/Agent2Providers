@@ -1,23 +1,33 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-title OpenCode WASM 插件构建
+title WASM plugins build
 
 echo ============================================
-echo  构建 OpenCode Zen / Go WASM 插件包
+echo  构建 4 个本地自用 WASM 插件包
 echo ============================================
 echo.
 
 rem Use installed GNU toolchain; MSVC link.exe is missing on this machine.
 set RUSTUP_TOOLCHAIN=1.99.1-x86_64-pc-windows-gnu
 
-echo [1/2] 构建 OpenCode Zen ...
+echo [1/4] OpenCode Zen ...
 node wasm/build.mjs opencode
 if errorlevel 1 goto FAILED
 
 echo.
-echo [2/2] 构建 OpenCode Go ...
+echo [2/4] OpenCode Go ...
 node wasm/build.mjs opencode-go
+if errorlevel 1 goto FAILED
+
+echo.
+echo [3/4] WorkBuddy ...
+node wasm/build.mjs workbuddy
+if errorlevel 1 goto FAILED
+
+echo.
+echo [4/4] WorkBuddy Intl ...
+node wasm/build.mjs workbuddy-intl
 if errorlevel 1 goto FAILED
 
 echo.

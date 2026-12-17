@@ -72,11 +72,11 @@ const REQUEST_TIMEOUT_MS: u64 = 20_000;
 
 /// 事件上报客户端 UA（桌面指纹通道）。
 ///
-/// 与 `EDITION_CN` 的 chat_ua 同形：`5.12.3 / 2.181.0`（2026-12-06 下载
+/// 与 `EDITION_CN` 的 chat_ua 同形：`5.13.1 / 2.185.0`（2026-12-17 下载
 /// 官方安装包解 `cli/package.json` 实测）。原值 `5.5.6 / 2.137.1` 是参考
-/// 项目沉淀、随仓库初创沿用 —— 比对话链路晚报 7 个小版本，同一账号
+/// 项目沉淀、随仓库初创沿用 —— 比对话链路晚报 8 个小版本，同一账号
 /// 两条链路版本对不上本身就是一处指纹异常。
-pub const DESKTOP_UA: &str = "WorkBuddy/5.12.3 WorkBuddy/5.12.3 CLI/2.181.0";
+pub const DESKTOP_UA: &str = "WorkBuddy/5.13.1 WorkBuddy/5.13.1 CLI/2.185.0";
 /// 常规 growth 请求的 CLI UA（参考项目 `task_common.CLIENT_UA` 的对等值）。
 pub const CLI_UA: &str = "CLI/2.63.2 CodeBuddy/2.63.2";
 /// web 域浏览器 UA（Library_read 与 web claim 用）。
