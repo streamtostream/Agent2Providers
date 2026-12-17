@@ -33,6 +33,8 @@ members = [
     "workbuddy-intl",
     "loomy",
     "officeace",
+    "opencode",
+    "opencode-go",
     "zcode",
     "zcode-intl",
     "cline-free",

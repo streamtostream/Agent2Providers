@@ -1,0 +1,13 @@
+{
+  "id": "agent2api-wasm-opencode-go",
+  "name": "OpenCode Go",
+  "description": "OpenCode Zen Go 付费档：粘贴 API Key 后用官方 CLI 形态转发流式对话，可刷新模型目录并查询订阅用量，不支持自动续期。",
+  "version": "0.1.0",
+  "protocol": 1,
+  "providers": [
+    { "id": "opencode-go", "label": "OpenCode Go", "order": 35, "default_enabled": true }
+  ],
+  "entry": { "wasm32-unknown-unknown": "opencode-go.wasm" },
+  "icons": "assets",
+  "homepage": "https://github.com/ProvidersPlugin/Agent2Providers"
+}

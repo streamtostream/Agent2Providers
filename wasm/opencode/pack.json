@@ -1,0 +1,13 @@
+{
+  "id": "agent2api-wasm-opencode",
+  "name": "OpenCode Zen",
+  "description": "OpenCode Zen 档：匿名 public 或手动 Token，流式对话与模型目录；Zen 档无余额接口。",
+  "version": "0.1.0",
+  "protocol": 1,
+  "providers": [
+    { "id": "opencode", "label": "OpenCode Zen", "order": 34, "default_enabled": true }
+  ],
+  "entry": { "wasm32-unknown-unknown": "opencode.wasm" },
+  "icons": "assets",
+  "homepage": "https://github.com/ProvidersPlugin/Agent2Providers"
+}
